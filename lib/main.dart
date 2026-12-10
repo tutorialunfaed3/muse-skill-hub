@@ -500,6 +500,10 @@ class CommunityTab extends StatelessWidget {
   static const String _waLink =
       'https://chat.whatsapp.com/Ityho4TvgBGDopAO3PmBkB';
 
+  /// Reel Facebook tuan murad: tutorial cara mendaftar akun Muse AI.
+  static const String _tutorialLink =
+      'https://www.facebook.com/share/v/1EGs8Po6Kj/';
+
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -540,6 +544,27 @@ class CommunityTab extends StatelessWidget {
               const SnackBar(content: Text('Link undangan tersalin.')),
             );
           },
+        ),
+        const SizedBox(height: 32),
+        const Divider(),
+        const SizedBox(height: 16),
+        Text(
+          'Baru pertama kali pakai Muse AI?',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Tonton video tutorial tuan murad: cara mendaftar akun '
+          'Muse AI tanpa gagal, langkah demi langkah sampai berhasil.',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          icon: const Icon(Icons.play_circle),
+          label: const Text('Cara Mendaftar Akun Muse AI Tanpa Gagal'),
+          onPressed: () => launchUrl(Uri.parse(_tutorialLink),
+              mode: LaunchMode.externalApplication),
         ),
       ],
     );
