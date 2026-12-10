@@ -504,6 +504,10 @@ class CommunityTab extends StatelessWidget {
   static const String _tutorialLink =
       'https://www.facebook.com/share/v/1EGs8Po6Kj/';
 
+  /// Kode token tuan murad: pengguna baru memasukkan kode ini saat
+  /// mendaftar untuk mendapatkan 1 milyar token.
+  static const String _tokenCode = '66QP3O';
+
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -565,6 +569,66 @@ class CommunityTab extends StatelessWidget {
           label: const Text('Cara Mendaftar Akun Muse AI Tanpa Gagal'),
           onPressed: () => launchUrl(Uri.parse(_tutorialLink),
               mode: LaunchMode.externalApplication),
+        ),
+        const SizedBox(height: 32),
+        const Divider(),
+        const SizedBox(height: 16),
+        Text(
+          'Dapatkan 1 Milyar Token',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Masukkan kode ini saat mendaftar untuk mendapatkan '
+          '1 milyar token. Tekan lama pada kode untuk menyalinnya.',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 16),
+        GestureDetector(
+          onLongPress: () async {
+            await Clipboard.setData(const ClipboardData(text: _tokenCode));
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                  content: Text('Kode 66QP3O tersalin ke papan klip.')),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            decoration: BoxDecoration(
+              border: Border.all(
+                  color: Theme.of(context).colorScheme.primary, width: 2),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  _tokenCode,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 6,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                const Text('Tekan lama untuk menyalin'),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.copy),
+          label: const Text('Salin Kode'),
+          onPressed: () async {
+            await Clipboard.setData(const ClipboardData(text: _tokenCode));
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                  content: Text('Kode 66QP3O tersalin ke papan klip.')),
+            );
+          },
         ),
       ],
     );
