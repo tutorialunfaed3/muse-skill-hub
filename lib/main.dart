@@ -166,6 +166,7 @@ class _HomePageState extends State<HomePage> {
                 _installedTab(),
                 const DeveloperGate(),
                 const CommunityTab(),
+                const ConnectTab(),
               ],
             ),
       bottomNavigationBar: NavigationBar(
@@ -178,6 +179,7 @@ class _HomePageState extends State<HomePage> {
               icon: Icon(Icons.check_circle), label: 'Terpasang'),
           NavigationDestination(icon: Icon(Icons.add_box), label: 'Tambah'),
           NavigationDestination(icon: Icon(Icons.groups), label: 'Komunitas'),
+          NavigationDestination(icon: Icon(Icons.link), label: 'Sambungkan'),
         ],
       ),
     );
@@ -732,6 +734,157 @@ class _DeveloperGateState extends State<DeveloperGate> {
           icon: const Icon(Icons.lock_open),
           label: const Text('Buka Menu Tambah Skill'),
           onPressed: _tryUnlock,
+        ),
+      ],
+    );
+  }
+}
+
+/// Tab Sambungkan: panduan resmi menyambungkan Muse AI ke WhatsApp dan
+/// Facebook. Koneksi sebenarnya dilakukan di halaman resmi Muse/Meta —
+/// aplikasi ini hanya memandu langkahnya dan membuka halaman resminya.
+/// Aplikasi ini TIDAK meminta kata sandi akun Muse pengguna.
+class ConnectTab extends StatefulWidget {
+  const ConnectTab({super.key});
+
+  @override
+  State<ConnectTab> createState() => _ConnectTabState();
+}
+
+class _ConnectTabState extends State<ConnectTab> {
+  // Halaman resmi Muse untuk menyambungkan WhatsApp.
+  static const String _waConnectUrl =
+      'https://agent.meta.ai/connect/channel?service=whatsapp';
+  // Pusat Akun Meta: tempat login & menyambungkan Facebook ke Muse.
+  static const String _fbConnectUrl = 'https://accountscenter.meta.com/';
+  // Aplikasi Muse resmi.
+  static const String _museUrl = 'https://muse.ai';
+
+  Set<String> _done = {};
+
+  static const List<String> _waSteps = [
+    'Ketuk tombol "Sambungkan WhatsApp" di bawah.',
+    'Di halaman resmi Muse, ikuti langkah penautan yang tampil (pindai kode / ketuk tombol hubungkan).',
+    'Selesai — chat Muse muncul di WhatsApp Anda, dan Anda bisa mengobrol dengan Muse seperti biasa.',
+  ];
+
+  static const List<String> _fbSteps = [
+    'Masuk (login) terlebih dahulu ke akun Facebook Anda.',
+    'Ketuk tombol "Sambungkan Facebook" di bawah untuk membuka Pusat Akun Meta.',
+    'Setujui penyambungan akun Facebook Anda ke Muse.',
+    'Selesai — Muse dapat membantu urusan Facebook Anda, dan setiap tindakan atas nama Anda tetap meminta persetujuan Anda.',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDone();
+  }
+
+  Future<void> _loadDone() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _done = (prefs.getStringList('connect_done') ?? []).toSet();
+    });
+  }
+
+  Future<void> _toggle(String key, bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      if (value) {
+        _done.add(key);
+      } else {
+        _done.remove(key);
+      }
+    });
+    await prefs.setStringList('connect_done', _done.toList());
+  }
+
+  Widget _stepList(String prefix, List<String> steps) {
+    return Column(
+      children: [
+        for (var i = 0; i < steps.length; i++)
+          CheckboxListTile(
+            value: _done.contains('$prefix-$i'),
+            onChanged: (v) => _toggle('$prefix-$i', v ?? false),
+            title: Text('Langkah ${i + 1}: ${steps[i]}'),
+            controlAffinity: ListTileControlAffinity.leading,
+            dense: true,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          'Sambungkan Muse AI',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Sambungkan Muse ke WhatsApp dan Facebook Anda agar bisa '
+          'mengobrol dan bekerja langsung dari sana. Penyambungan '
+          'dilakukan di halaman resmi Muse/Meta — aplikasi ini '
+          'memandu langkahnya dan membuka halaman resminya untuk Anda.',
+        ),
+        const SizedBox(height: 8),
+        const Card(
+          child: Padding(
+            padding: EdgeInsets.all(12),
+            child: Text(
+              'Penting: aplikasi ini tidak pernah meminta kata sandi '
+              'akun Muse Anda. Jangan masukkan kata sandi Muse di '
+              'aplikasi mana pun selain Muse resmi.',
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        Text(
+          'Muse ke WhatsApp',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Setelah tersambung, Anda bisa chat dengan Muse langsung '
+          'dari WhatsApp — kirim pesan, foto, dokumen, dan pesan suara.',
+        ),
+        _stepList('wa', _waSteps),
+        const SizedBox(height: 8),
+        FilledButton.icon(
+          icon: const Icon(Icons.chat),
+          label: const Text('Sambungkan WhatsApp'),
+          onPressed: () => launchUrl(Uri.parse(_waConnectUrl),
+              mode: LaunchMode.externalApplication),
+        ),
+        const SizedBox(height: 32),
+        Text(
+          'Muse ke Facebook',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Untuk Facebook, Anda harus login terlebih dahulu. '
+          'Penyambungan dilakukan lewat Pusat Akun Meta.',
+        ),
+        _stepList('fb', _fbSteps),
+        const SizedBox(height: 8),
+        FilledButton.icon(
+          icon: const Icon(Icons.facebook),
+          label: const Text('Sambungkan Facebook'),
+          onPressed: () => launchUrl(Uri.parse(_fbConnectUrl),
+              mode: LaunchMode.externalApplication),
+        ),
+        const SizedBox(height: 24),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.open_in_new),
+          label: const Text('Buka Muse Resmi'),
+          onPressed: () => launchUrl(Uri.parse(_museUrl),
+              mode: LaunchMode.externalApplication),
         ),
       ],
     );
