@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -163,7 +164,7 @@ class _HomePageState extends State<HomePage> {
               children: [
                 _catalogTab(),
                 _installedTab(),
-                const AddSkillTab(),
+                const DeveloperGate(),
                 const CommunityTab(),
               ],
             ),
@@ -629,6 +630,108 @@ class CommunityTab extends StatelessWidget {
                   content: Text('Kode 66QP3O tersalin ke papan klip.')),
             );
           },
+        ),
+      ],
+    );
+  }
+}
+
+/// Gerbang pengembang: menu Tambah Skill hanya bisa dibuka setelah
+/// memasukkan password pengembang. Password tidak disimpan sebagai teks
+/// biasa — yang dibandingkan adalah hash SHA-256-nya.
+class DeveloperGate extends StatefulWidget {
+  const DeveloperGate({super.key});
+
+  @override
+  State<DeveloperGate> createState() => _DeveloperGateState();
+}
+
+class _DeveloperGateState extends State<DeveloperGate> {
+  // SHA-256 dari password pengembang tuan murad.
+  static const String _passwordHash =
+      'c3c7b2cdb025c23061856d2f6a2e780574177d3cc95d32cd04ba15c0e50ef6a9';
+
+  final _password = TextEditingController();
+  bool _unlocked = false;
+  bool _showPassword = false;
+
+  void _tryUnlock() {
+    final hash = sha256.convert(utf8.encode(_password.text)).toString();
+    if (hash == _passwordHash) {
+      setState(() => _unlocked = true);
+      _password.clear();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password salah. Coba lagi.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_unlocked) {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Row(
+              children: [
+                const Icon(Icons.lock_open, size: 18),
+                const SizedBox(width: 8),
+                const Expanded(child: Text('Mode pengembang aktif')),
+                TextButton.icon(
+                  icon: const Icon(Icons.lock, size: 18),
+                  label: const Text('Kunci lagi'),
+                  onPressed: () => setState(() => _unlocked = false),
+                ),
+              ],
+            ),
+          ),
+          const Expanded(child: AddSkillTab()),
+        ],
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        const SizedBox(height: 48),
+        const CircleAvatar(
+          radius: 36,
+          child: Icon(Icons.lock, size: 36),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Menu Pengembang',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Menu Tambah Skill hanya untuk pengembang aplikasi ini. '
+          'Masukkan password untuk membukanya.',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 24),
+        TextField(
+          controller: _password,
+          obscureText: !_showPassword,
+          decoration: InputDecoration(
+            labelText: 'Password pengembang',
+            border: const OutlineInputBorder(),
+            suffixIcon: IconButton(
+              icon: Icon(
+                  _showPassword ? Icons.visibility_off : Icons.visibility),
+              onPressed: () =>
+                  setState(() => _showPassword = !_showPassword),
+            ),
+          ),
+          onSubmitted: (_) => _tryUnlock(),
+        ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          icon: const Icon(Icons.lock_open),
+          label: const Text('Buka Menu Tambah Skill'),
+          onPressed: _tryUnlock,
         ),
       ],
     );
