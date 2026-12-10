@@ -1,0 +1,41 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Scaffold proyek Android
+        run: |
+          flutter create --platforms=android --project-name muse_skill_hub --org com.abdmurad scaffold
+          cp pubspec.yaml scaffold/pubspec.yaml
+          cp -r lib scaffold/
+          cp -r assets scaffold/
+          cd scaffold
+          flutter pub get
+
+      - name: Build APK rilis
+        working-directory: scaffold
+        run: flutter build apk --release
+
+      - name: Unggah APK sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: muse-skill-hub-apk
+          path: scaffold/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Terbitkan ke Releases (bila tag versi)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: scaffold/build/app/outputs/flutter-apk/app-release.apk
