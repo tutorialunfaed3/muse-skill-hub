@@ -164,6 +164,7 @@ class _HomePageState extends State<HomePage> {
                 _catalogTab(),
                 _installedTab(),
                 const AddSkillTab(),
+                const CommunityTab(),
               ],
             ),
       bottomNavigationBar: NavigationBar(
@@ -175,6 +176,7 @@ class _HomePageState extends State<HomePage> {
           NavigationDestination(
               icon: Icon(Icons.check_circle), label: 'Terpasang'),
           NavigationDestination(icon: Icon(Icons.add_box), label: 'Tambah'),
+          NavigationDestination(icon: Icon(Icons.groups), label: 'Komunitas'),
         ],
       ),
     );
@@ -485,6 +487,60 @@ class _AddSkillTabState extends State<AddSkillTab> {
             },
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Tab Komunitas: tombol bergabung ke komunitas WhatsApp tutorial
+/// milik tuan murad.
+class CommunityTab extends StatelessWidget {
+  const CommunityTab({super.key});
+
+  static const String _waLink =
+      'https://chat.whatsapp.com/Ityho4TvgBGDopAO3PmBkB';
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const CircleAvatar(
+          radius: 36,
+          child: Icon(Icons.groups, size: 36),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Komunitas WhatsApp',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Bergabunglah dengan komunitas WhatsApp tuan murad: tempat '
+          'berbagi tutorial, skill Muse terbaru, dan saling membantu '
+          'sesama kreator. Gratis untuk semua yang mau belajar.',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 24),
+        FilledButton.icon(
+          icon: const Icon(Icons.chat),
+          label: const Text('Gabung Komunitas WhatsApp'),
+          onPressed: () => launchUrl(Uri.parse(_waLink),
+              mode: LaunchMode.externalApplication),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.copy),
+          label: const Text('Salin Link Undangan'),
+          onPressed: () async {
+            await Clipboard.setData(const ClipboardData(text: _waLink));
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Link undangan tersalin.')),
+            );
+          },
+        ),
       ],
     );
   }
