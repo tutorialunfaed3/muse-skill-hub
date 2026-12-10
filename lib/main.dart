@@ -13,6 +13,107 @@ import 'package:url_launcher/url_launcher.dart';
 const String kManifestUrl =
     'https://raw.githubusercontent.com/tutorialunfaed3/muse-skill-hub/main/skills.json';
 
+/// Versi aplikasi ini. Naikkan setiap rilis baru agar pemberitahuan
+/// pembaruan bekerja.
+const String kAppVersion = '1.6.0';
+
+/// Rilis terbaru di GitHub (sumber pemberitahuan pembaruan).
+const String kLatestReleaseApi =
+    'https://api.github.com/repos/tutorialunfaed3/muse-skill-hub/releases/latest';
+
+/// Link unduh permanen (tanpa kedaluwarsa): selalu menunjuk APK terbaru.
+const String kPermanentDownloadUrl =
+    'https://github.com/tutorialunfaed3/muse-skill-hub/releases/latest/download/muse-skill-hub.apk';
+
+int _compareVersions(String a, String b) {
+  List<int> parts(String v) =>
+      v.replaceAll('v', '').split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  final pa = parts(a);
+  final pb = parts(b);
+  for (var i = 0; i < 3; i++) {
+    final x = i < pa.length ? pa[i] : 0;
+    final y = i < pb.length ? pb[i] : 0;
+    if (x != y) return x.compareTo(y);
+  }
+  return 0;
+}
+
+/// Memeriksa rilis terbaru. Bila ada versi lebih baru dari aplikasi ini,
+/// tampilkan dialog "Pembaruan Tersedia" dengan pilihan Perbarui / Lewati.
+/// Versi yang dilewati tidak ditampilkan lagi sampai ada versi yang lebih
+/// baru lagi. [manual] = true bila pengguna menekan tombol cek sendiri.
+Future<void> checkForAppUpdate(BuildContext context,
+    {bool manual = false}) async {
+  try {
+    final res = await http.get(Uri.parse(kLatestReleaseApi), headers: {
+      'Accept': 'application/vnd.github+json',
+    }).timeout(const Duration(seconds: 10));
+    if (res.statusCode != 200) {
+      if (manual && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Tidak bisa memeriksa pembaruan saat ini.')));
+      }
+      return;
+    }
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    final tag = data['tag_name']?.toString() ?? '';
+    final notes = data['body']?.toString() ?? '';
+    String downloadUrl = kPermanentDownloadUrl;
+    final assets = data['assets'] as List? ?? [];
+    for (final a in assets) {
+      final m = a as Map<String, dynamic>;
+      if ((m['name']?.toString() ?? '').endsWith('.apk')) {
+        downloadUrl = m['browser_download_url']?.toString() ?? downloadUrl;
+        break;
+      }
+    }
+    if (_compareVersions(tag, kAppVersion) <= 0) {
+      if (manual && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Aplikasi sudah versi terbaru.')));
+      }
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    if (!manual && prefs.getString('skipped_update') == tag) return;
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Pembaruan Tersedia'),
+        content: SingleChildScrollView(
+          child: Text(
+            'Muse Skill Hub $tag sudah tersedia '
+            '(versi Anda: v$kAppVersion).\n\n$notes',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await prefs.setString('skipped_update', tag);
+              if (ctx.mounted) Navigator.of(ctx).pop();
+            },
+            child: const Text('Lewati Dulu'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              launchUrl(Uri.parse(downloadUrl),
+                  mode: LaunchMode.externalApplication);
+            },
+            child: const Text('Perbarui Sekarang'),
+          ),
+        ],
+      ),
+    );
+  } catch (_) {
+    if (manual && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Tidak bisa memeriksa pembaruan saat ini.')));
+    }
+  }
+}
+
 void main() => runApp(const SkillHubApp());
 
 class Skill {
@@ -80,6 +181,9 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      checkForAppUpdate(context);
+    });
   }
 
   Future<void> _load() async {
@@ -884,6 +988,31 @@ class _ConnectTabState extends State<ConnectTab> {
           icon: const Icon(Icons.open_in_new),
           label: const Text('Buka Muse Resmi'),
           onPressed: () => launchUrl(Uri.parse(_museUrl),
+              mode: LaunchMode.externalApplication),
+        ),
+        const SizedBox(height: 32),
+        Text(
+          'Pembaruan Aplikasi',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Versi aplikasi ini: v$kAppVersion. Bila ada versi baru, '
+          'aplikasi menampilkan pemberitahuan "Pembaruan Tersedia" — '
+          'pilih Perbarui untuk mengunduh APK terbaru, atau Lewati '
+          'untuk tetap memakai versi ini.',
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          icon: const Icon(Icons.system_update),
+          label: const Text('Cek Pembaruan'),
+          onPressed: () => checkForAppUpdate(context, manual: true),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.download),
+          label: const Text('Unduh Versi Terbaru'),
+          onPressed: () => launchUrl(Uri.parse(kPermanentDownloadUrl),
               mode: LaunchMode.externalApplication),
         ),
       ],
