@@ -51,6 +51,66 @@
       "version": "1.0.0"
     },
     {
+      "author": "abdmurad",
+      "category": "Video",
+      "featured": true,
+      "github": "https://github.com/tutorialunfaed3/Hook-Caption-Generator-skill",
+      "id": "hook-caption-generator",
+      "install": "Muse, pasang skill Hook & Caption Generator dari https://github.com/tutorialunfaed3/Hook-Caption-Generator-skill",
+      "long": "Sebut satu topik, skill buatkan 3 pilihan hook (mengejutkan, pertanyaan, angka besar), teks layar 5-6 kata, caption fakta Inggris + pertanyaan Indonesia + hashtag, dan komentar pancingan.",
+      "name": "Hook & Caption Generator",
+      "short": "Satu topik jadi hook 3 detik + caption siap posting.",
+      "version": "1.0.0"
+    },
+    {
+      "author": "abdmurad",
+      "category": "Video",
+      "featured": true,
+      "github": "https://github.com/tutorialunfaed3/Auto-Subtitle-Indonesia-skill",
+      "id": "auto-subtitle-indonesia",
+      "install": "Muse, pasang skill Auto Subtitle Indonesia dari https://github.com/tutorialunfaed3/Auto-Subtitle-Indonesia-skill",
+      "long": "Kirim link/unggah video, ucapan ditranskrip per kata lalu subtitle Bahasa Indonesia gaya karaoke dibakar ke video vertikal 9:16, kata yang diucapkan menyala kuning.",
+      "name": "Auto Subtitle Indonesia",
+      "short": "Subtitle karaoke kata-per-kata terbakar di video.",
+      "version": "1.0.0"
+    },
+    {
+      "author": "abdmurad",
+      "category": "Konten",
+      "featured": true,
+      "github": "https://github.com/tutorialunfaed3/Riset-Topik-Viral-skill",
+      "id": "riset-topik-viral",
+      "install": "Muse, pasang skill Riset Topik Viral dari https://github.com/tutorialunfaed3/Riset-Topik-Viral-skill",
+      "long": "Skill membaca arsip topik yang sudah pernah dibuat, mengecek kandidat terhadapnya, lalu mengusulkan 5-10 topik baru + fakta teraneh, hook kasar, dan alasan berpotensi ramai.",
+      "name": "Riset Topik Viral",
+      "short": "Topik fakta unik yang belum pernah dibuat, anti dobel.",
+      "version": "1.0.0"
+    },
+    {
+      "author": "abdmurad",
+      "category": "Video",
+      "featured": true,
+      "github": "https://github.com/tutorialunfaed3/Satu-Video-Semua-Platform-skill",
+      "id": "satu-video-semua-platform",
+      "install": "Muse, pasang skill Satu Video Semua Platform dari https://github.com/tutorialunfaed3/Satu-Video-Semua-Platform-skill",
+      "long": "Satu video diubah jadi empat versi sekaligus: 9:16 Reels/TikTok/Shorts, Status WhatsApp 30 detik, feed 1:1, dan landscape 16:9, latar blur tanpa potong subjek.",
+      "name": "Satu Video Semua Platform",
+      "short": "Satu video jadi versi Reels, TikTok, Shorts, Status WA, feed, landscape.",
+      "version": "1.0.0"
+    },
+    {
+      "author": "abdmurad",
+      "category": "Video",
+      "featured": true,
+      "github": "https://github.com/tutorialunfaed3/Cover-Reel-Otomatis-skill",
+      "id": "cover-reel-otomatis",
+      "install": "Muse, pasang skill Cover Reel Otomatis dari https://github.com/tutorialunfaed3/Cover-Reel-Otomatis-skill",
+      "long": "Skill mengambil frame kandidat dari video, memilih yang paling detail, lalu menempel teks judul besar. Hasil JPG 1080x1920 siap jadi sampul Reel.",
+      "name": "Cover Reel Otomatis",
+      "short": "Cover Reel 9:16: frame terbaik + teks judul besar.",
+      "version": "1.0.0"
+    },
+    {
       "author": "sonlovinbot-team",
       "category": "Video",
       "featured": false,
